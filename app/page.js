@@ -29,11 +29,11 @@ export default function Home() {
       }
 
       const questionsData = await response.json();
-
       setQuestionsList(questionsData);
-      setLoading(false);
     } catch (error) {
       console.error(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -71,7 +71,7 @@ export default function Home() {
 
       if (!response.ok) {
         const error = await response.json();
-        alert(error.errorMessage || "Асуулт нэмэгдсэнгүй");
+        alert(error.error || "Асуулт нэмэгдсэнгүй");
         return;
       }
 
@@ -99,6 +99,7 @@ export default function Home() {
         </div>
 
         <div className="p-6 sm:p-8">
+          {/* Шинэ асуулт */}
           <div className="bg-slate-50 p-5 rounded-xl border border-slate-200">
             <h2 className="text-lg font-bold text-slate-800 mb-4">
               ✍️ Шинэ асуулт
@@ -128,6 +129,7 @@ export default function Home() {
             </button>
           </div>
 
+          {/* Хариулаагүй асуултууд */}
           <div className="mt-8">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold text-slate-800">
@@ -165,7 +167,7 @@ export default function Home() {
                       </p>
 
                       <span className="ml-auto text-xs font-medium text-amber-600 bg-amber-50 px-2 py-1 rounded-full">
-                        Хүлээгдэж байна
+                        ⏳ Хүлээгдэж байна
                       </span>
                     </div>
 
@@ -178,6 +180,7 @@ export default function Home() {
             </div>
           </div>
 
+          {/* Хариулсан асуултууд */}
           <div className="mt-8">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold text-slate-800">

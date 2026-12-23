@@ -34,8 +34,6 @@ export default function Home() {
 
   const getAnsweredQuestionList = async () => {
     try {
-      setLoading(true);
-
       const response = await fetch(`${API}/questions/${id}/answers`);
 
       if (!response.ok) {
@@ -88,14 +86,14 @@ export default function Home() {
 
       if (!response.ok) {
         const error = await response.json();
-        alert(error.errorMessage || "Хариулт нэмэгдсэнгүй");
+        alert(error.error || "Хариулт нэмэгдсэнгүй");
         return;
       }
 
       setAnswer("");
       setAuthor("");
 
-      await getAnsweredQuestionList();
+      await Promise.all([getQuestion(), getAnsweredQuestionList()]);
     } catch (error) {
       console.error(error);
       alert("Алдаа гарлаа. Дахин оролдоно уу.");
@@ -107,6 +105,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-indigo-50 via-slate-50 to-blue-100 px-4 py-10">
       <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        {/* Буцах товч */}
         <div className="px-6 py-5 border-b border-slate-200">
           <Link
             href="/"
@@ -117,9 +116,22 @@ export default function Home() {
         </div>
 
         <div className="p-6">
+          {/* Асуултын мэдээлэл */}
           {question && (
             <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-5 mb-8">
-              <p className="text-sm text-indigo-500 font-bold mb-2">АСУУЛТ</p>
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm text-indigo-500 font-bold">АСУУЛТ</p>
+
+                {question.answered === true ? (
+                  <span className="text-sm font-semibold text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">
+                    ✅ Хариулсан
+                  </span>
+                ) : (
+                  <span className="text-sm font-semibold text-amber-600 bg-amber-100 px-3 py-1 rounded-full">
+                    ⏳ Хариулт хүлээж байна
+                  </span>
+                )}
+              </div>
 
               <h1 className="text-xl font-bold text-slate-800">
                 {question.question}
@@ -137,6 +149,7 @@ export default function Home() {
             </p>
           )}
 
+          {/* Хариултын жагсаалт */}
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg font-bold text-slate-800">Хариултууд</h2>
 
@@ -177,49 +190,61 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="border-t border-slate-200 bg-slate-50 p-6">
-          <h2 className="text-lg font-bold text-slate-800 mb-5">
-            Хариулт бичих
-          </h2>
+        {/* Хариулт бичих хэсэг */}
+        {question && question.answered === false && (
+          <div className="border-t border-slate-200 bg-slate-50 p-6">
+            <h2 className="text-lg font-bold text-slate-800 mb-5">
+              Хариулт бичих
+            </h2>
 
-          <div className="flex flex-col gap-4">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">
-                Таны нэр
-              </label>
+            <div className="flex flex-col gap-4">
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Таны нэр
+                </label>
 
-              <input
-                value={author}
-                onChange={handleAuthor}
-                type="text"
-                placeholder="Нэрээ оруулна уу"
-                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-slate-800 outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition"
-              />
+                <input
+                  value={author}
+                  onChange={handleAuthor}
+                  type="text"
+                  placeholder="Нэрээ оруулна уу"
+                  className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-slate-800 outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Таны хариулт
+                </label>
+
+                <textarea
+                  value={answer}
+                  onChange={handleAnswer}
+                  rows={4}
+                  placeholder="Хариултаа энд бичнэ үү..."
+                  className="w-full px-4 py-3 rounded-lg border border-slate-300 bg-white text-slate-800 outline-none resize-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition"
+                />
+              </div>
+
+              <button
+                onClick={createAnswer}
+                disabled={sending}
+                className="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:bg-indigo-300 text-white font-semibold py-3 rounded-lg shadow-md transition"
+              >
+                {sending ? "Илгээж байна..." : "Хариулах"}
+              </button>
             </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">
-                Таны хариулт
-              </label>
-
-              <textarea
-                value={answer}
-                onChange={handleAnswer}
-                rows={4}
-                placeholder="Хариултаа энд бичнэ үү..."
-                className="w-full px-4 py-3 rounded-lg border border-slate-300 bg-white text-slate-800 outline-none resize-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition"
-              />
-            </div>
-
-            <button
-              onClick={createAnswer}
-              disabled={sending}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:bg-indigo-300 text-white font-semibold py-3 rounded-lg shadow-md transition"
-            >
-              {sending ? "Илгээж байна..." : "Хариулах"}
-            </button>
           </div>
-        </div>
+        )}
+
+        {/* Аль хэдийн хариулсан үед */}
+        {question?.answered === true && (
+          <div className="border-t border-slate-200 bg-emerald-50 p-6 text-center">
+            <p className="text-emerald-700 font-semibold">
+              ✅ Энэ асуултад аль хэдийн хариулсан байна.
+            </p>
+          </div>
+        )}
       </div>
     </main>
   );
