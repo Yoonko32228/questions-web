@@ -22,8 +22,6 @@ export default function Home() {
 
   const getQuestionsList = async () => {
     try {
-      setLoading(true);
-
       const response = await fetch(`${API}/questions?answered`);
 
       if (!response.ok) {
@@ -33,6 +31,7 @@ export default function Home() {
       const questionsData = await response.json();
 
       setQuestionsList(questionsData);
+      setLoading(false);
     } catch (error) {
       console.error(error);
     }
