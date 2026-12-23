@@ -18,6 +18,7 @@ export default function Home() {
   const [sending, setSending] = useState(false);
 
   const getQuestion = async () => {
+    setLoading(true);
     try {
       const response = await fetch(`${API}/questions/${id}`);
 

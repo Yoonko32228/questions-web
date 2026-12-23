@@ -21,6 +21,7 @@ export default function Home() {
   );
 
   const getQuestionsList = async () => {
+    setLoading(true);
     try {
       const response = await fetch(`${API}/questions?answered`);
 
